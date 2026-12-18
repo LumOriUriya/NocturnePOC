@@ -166,7 +166,7 @@
       heroType.style.opacity = clamp((0.92 - q) / 0.14).toFixed(3);
     } else {
       heroType.style.transform = `translateY(${(q * 20).toFixed(2)}vh) scale(${(1 + 0.15 * q).toFixed(4)})`;
-      heroType.style.opacity = clamp(1 - q * 1.25).toFixed(3);
+      heroType.style.opacity = clamp(1 - q * 2.6).toFixed(3); // gone before mid-clip: no half-faded ghost over the city
     }
     skyGrad.style.opacity = clamp(1 - q * 1.25).toFixed(3);
     const n = Math.round(480 * (1 - p));
