@@ -160,8 +160,14 @@
   let lastHold = -1, lastCount = -1;
   function tickA(cur, p) {
     const q = cur.hold === 1 ? 0 : cur.hold === 0 && cur.clip === 0 ? cur.p : 1;
-    heroType.style.transform = `translateY(${(q * 20).toFixed(2)}vh) scale(${(1 + 0.15 * q).toFixed(4)})`;
-    heroType.style.opacity = clamp(1 - q * 1.25).toFixed(3);
+    if (portrait.matches) {
+      // phone: one solid headline that stays in place, then leaves quickly at the end of clip 1 (no half-faded ghost over the city)
+      heroType.style.transform = "none";
+      heroType.style.opacity = clamp((0.92 - q) / 0.14).toFixed(3);
+    } else {
+      heroType.style.transform = `translateY(${(q * 20).toFixed(2)}vh) scale(${(1 + 0.15 * q).toFixed(4)})`;
+      heroType.style.opacity = clamp(1 - q * 1.25).toFixed(3);
+    }
     skyGrad.style.opacity = clamp(1 - q * 1.25).toFixed(3);
     const n = Math.round(480 * (1 - p));
     if (n !== lastCount) { lastCount = n; counter.textContent = pad(n); }
@@ -177,12 +183,11 @@
   }
 
   // ---------- film B extras: centred line, ink dissolve, typed line ----------
-  const b1 = document.getElementById("b1"), topGrad = document.getElementById("topGrad"), ink = document.getElementById("ink"), inkA = document.getElementById("inkA"), inkD = document.getElementById("inkD");
+  const b1 = document.getElementById("b1"), topGrad = document.getElementById("topGrad"), ink = document.getElementById("ink");
   const black = document.getElementById("blackB"), typeLine = document.getElementById("typeLine"), typed = document.getElementById("typed"), rest = document.getElementById("rest"), caret = document.getElementById("caret");
   const lineTxt = I.t("line");
   const graphemes = window.Intl && Intl.Segmenter ? [...new Intl.Segmenter(I.lang, { granularity: "grapheme" }).segment(lineTxt)].map((s) => s.segment) : Array.from(lineTxt);
   const DIS = 30, TYPE = 90, EXTRA = 140; // vh: dissolve, typing, then the full line holds for the last 20vh
-  const SLOPE = 7;
   let lastB = -2, lastChars = -1, lastD = -1;
   function tickB(cur, p, e) {
     const k = e > 0 ? -1 : cur.hold;
@@ -192,8 +197,7 @@
       lastD = d;
       ink.classList.toggle("on", d > 0 && d < 1);
       black.classList.toggle("on", d >= 1);
-      inkA.setAttribute("intercept", (-SLOPE + ss(d) * (SLOPE + 1)).toFixed(4));
-      inkD.setAttribute("scale", (24 + 46 * d).toFixed(1));
+      ink.style.setProperty("--p", ss(d).toFixed(4));
     }
     typeLine.classList.toggle("on", d >= 1);
     const n = Math.round(graphemes.length * tp);

@@ -31,8 +31,8 @@
   <link rel="preload" as="image" href="img/v1-1920.webp" imagesrcset="img/v1-1920.webp 1920w, img/v1-3840.webp 3840w" imagesizes="max(100vw, 177.78vh)" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />
   <link rel="preload" as="image" href="img/v1-m720.webp" imagesrcset="img/v1-m720.webp 720w, img/v1-m1215.webp 1215w" imagesizes="max(100vw, 56.25vh)" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="fonts/fonts.css?v=20261218d" />
-  <link rel="stylesheet" href="styles.css?v=20261218d" />
+  <link rel="stylesheet" href="fonts/fonts.css?v=20261218e" />
+  <link rel="stylesheet" href="styles.css?v=20261218e" />
 </head>
 <body>
   <a class="skip" href="#main" data-t="skip">Skip to content</a>
@@ -96,7 +96,7 @@
       <h2 class="disp" id="hIntro" data-t="intro"></h2>
     </section>
 
-    <!-- FILM B: the showroom push-in, the ink dissolve and the typed line -->
+    <!-- FILM B: the showroom push-in, a feathered light-sweep into black and the typed line -->
     <section class="film film-b" id="showroom" aria-labelledby="hB">
       <div class="stage" id="stageB">
         <div class="vis" aria-hidden="true">
@@ -105,21 +105,7 @@
           <picture class="still" data-k="2" data-src="v6"><img alt="" decoding="async" width="3840" height="2160" /></picture>
           <div class="top-grad" id="topGrad"></div>
           <p class="b1 disp" id="b1" data-t="B1"></p>
-          <svg class="ink" id="ink" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 640 360" focusable="false">
-            <defs>
-              <filter id="inkF" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-                <feTurbulence id="inkT" type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="4" seed="7" result="n" />
-                <feTurbulence id="inkW" type="turbulence" baseFrequency="0.03" numOctaves="2" seed="3" result="w" />
-                <feDisplacementMap id="inkD" in="n" in2="w" scale="30" xChannelSelector="R" yChannelSelector="G" result="nd" />
-                <feColorMatrix in="nd" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.6 0 0 0 -0.3" result="a" />
-                <feComponentTransfer in="a"><feFuncA id="inkA" type="linear" slope="7" intercept="-7" /></feComponentTransfer>
-              </filter>
-              <mask id="inkM" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="360">
-                <rect x="0" y="0" width="640" height="360" fill="#fff" filter="url(#inkF)" />
-              </mask>
-            </defs>
-            <rect x="0" y="0" width="640" height="360" fill="#07080B" mask="url(#inkM)" />
-          </svg>
+          <div class="ink" id="ink"></div>
           <div class="black" id="blackB"></div>
           <p class="type disp" id="typeLine"><span class="typed" id="typed"></span><span class="caret" id="caret"></span><span class="rest" id="rest"></span></p>
         </div>
@@ -186,21 +172,21 @@
           <div class="map" id="map" role="group" data-ta="aria-label:mapLabel" aria-label="Map">
             <svg class="map-svg" viewBox="0 0 1200 700" aria-hidden="true" focusable="false">
               <defs>
-                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1B1E25" stroke-width="1" /></pattern>
+                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#232731" stroke-width="1" /></pattern>
               </defs>
               <rect width="1200" height="700" fill="#0A0C10" />
               <!-- land (east side of the coast) -->
-              <path d="M520 0 C560 70 520 130 575 190 C625 245 600 300 560 345 C520 392 470 420 430 470 C392 520 330 545 300 600 C282 635 290 670 300 700 L1200 700 L1200 0 Z" fill="#14161B" />
+              <path d="M520 0 C560 70 520 130 575 190 C625 245 600 300 560 345 C520 392 470 420 430 470 C392 520 330 545 300 600 C282 635 290 670 300 700 L1200 700 L1200 0 Z" fill="#1A1D24" />
               <path d="M520 0 C560 70 520 130 575 190 C625 245 600 300 560 345 C520 392 470 420 430 470 C392 520 330 545 300 600 C282 635 290 670 300 700 L1200 700 L1200 0 Z" fill="url(#grid)" />
-              <path d="M520 0 C560 70 520 130 575 190 C625 245 600 300 560 345 C520 392 470 420 430 470 C392 520 330 545 300 600 C282 635 290 670 300 700" fill="none" stroke="#3A3E47" stroke-width="2" />
+              <path d="M520 0 C560 70 520 130 575 190 C625 245 600 300 560 345 C520 392 470 420 430 470 C392 520 330 545 300 600 C282 635 290 670 300 700" fill="none" stroke="#9FC6FF" stroke-opacity=".7" stroke-width="3" />
               <!-- the marina breakwater -->
               <path d="M352 520 C320 505 300 520 300 545 C300 560 312 568 326 566" fill="none" stroke="#3A3E47" stroke-width="6" stroke-linecap="round" />
               <!-- coastal highway and city roads -->
-              <path d="M600 0 C640 80 610 140 655 200 C700 260 670 320 625 370 C580 420 520 450 480 500 C440 552 385 575 365 630 C356 655 360 680 366 700" fill="none" stroke="#4A4F5A" stroke-width="5" />
-              <path d="M655 200 C760 210 860 170 1000 160 C1060 156 1120 150 1200 150" fill="none" stroke="#2E323A" stroke-width="3" />
-              <path d="M560 345 C680 360 760 420 900 440 C1000 455 1100 470 1200 470" fill="none" stroke="#2E323A" stroke-width="3" />
-              <path d="M720 700 C740 600 780 520 900 440" fill="none" stroke="#2E323A" stroke-width="3" />
-              <path d="M940 0 C935 60 940 110 936 160" fill="none" stroke="#2E323A" stroke-width="3" />
+              <path d="M600 0 C640 80 610 140 655 200 C700 260 670 320 625 370 C580 420 520 450 480 500 C440 552 385 575 365 630 C356 655 360 680 366 700" fill="none" stroke="#6E7480" stroke-width="5" />
+              <path d="M655 200 C760 210 860 170 1000 160 C1060 156 1120 150 1200 150" fill="none" stroke="#454A55" stroke-width="3" />
+              <path d="M560 345 C680 360 760 420 900 440 C1000 455 1100 470 1200 470" fill="none" stroke="#454A55" stroke-width="3" />
+              <path d="M720 700 C740 600 780 520 900 440" fill="none" stroke="#454A55" stroke-width="3" />
+              <path d="M940 0 C935 60 940 110 936 160" fill="none" stroke="#454A55" stroke-width="3" />
               <!-- airport runway -->
               <path d="M880 120 L1040 70" stroke="#3A3E47" stroke-width="14" stroke-linecap="round" />
               <!-- hotel district blocks -->
@@ -301,9 +287,9 @@
     </div>
   </footer>
 
-  <script src="data.js?v=20261218d"></script>
-  <script src="i18n.js?v=20261218d"></script>
-  <script src="app.js?v=20261218d"></script>
-  <script src="film.js?v=20261218d"></script>
+  <script src="data.js?v=20261218e"></script>
+  <script src="i18n.js?v=20261218e"></script>
+  <script src="app.js?v=20261218e"></script>
+  <script src="film.js?v=20261218e"></script>
 </body>
 </html>
