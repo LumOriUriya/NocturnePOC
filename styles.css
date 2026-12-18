@@ -108,7 +108,12 @@ html[lang="ar"] .hero-type { font-weight: 700; line-height: 1.2; }
 .ht-in span { display: block; white-space: nowrap; }
 .hd { position: absolute; inset-inline-start: 6vw; bottom: 16vh; max-width: min(62vw, 980px); font-family: var(--disp); font-weight: 800; font-size: clamp(40px, 6.4vw, 112px); line-height: .92; opacity: 0; transform: translateY(8px); transition: opacity .3s var(--ease), transform .3s var(--ease); text-wrap: balance; }
 html[lang="en"] .hd, html[lang="ru"] .hd { text-transform: uppercase; }
-html[lang="ru"] .hd { font-size: clamp(32px, 5vw, 88px); }
+html[lang="ru"] .hd { font-size: clamp(32px, 4.5vw, 80px); }
+@media (min-aspect-ratio: 1/1) {
+  /* hold 3: the car fills the lower two thirds, so this line is set smaller, up in the sky */
+  .hd[data-k="3"] { max-width: min(56vw, 960px); font-size: clamp(36px, 4.6vw, 80px); }
+  html[lang="ru"] .hd[data-k="3"] { font-size: clamp(30px, 3.8vw, 68px); }
+}
 html[lang="ar"] .hd { font-weight: 700; line-height: 1.2; }
 .hd.on { opacity: 1; transform: none; }
 .w { color: var(--white); } .g { color: var(--grey); }
@@ -149,13 +154,13 @@ html[data-motion="off"] .film { height: auto; }
 html[data-motion="off"] .stage { display: none; }
 html[data-motion="off"] .seq { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; padding-top: var(--hdr); }
 html[data-motion="off"] .seq figure { display: block; }
-html[data-motion="off"] .seq img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+html[data-motion="off"] .seq img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin-inline: auto; }
 html[data-motion="off"] .seq-t { width: min(100% - 48px, 1360px); margin: 28px auto 72px; }
 html[data-motion="off"] .seq .disp { font-size: clamp(36px, 6vw, 104px); }
 html[data-motion="off"] .seq h2 .w { color: var(--white); }
 html[data-motion="off"] .seq-line { min-height: 60vh; display: grid; place-items: center; padding: 10vh 8vw; text-align: center; }
 html[data-motion="off"] .seq-line .disp { font-size: clamp(30px, 4.6vw, 80px); }
-@media (max-aspect-ratio: 1/1) { html[data-motion="off"] .seq img { aspect-ratio: 9 / 16; max-height: 86vh; } }
+@media (max-aspect-ratio: 1/1) { html[data-motion="off"] .seq img { aspect-ratio: 9 / 16; max-height: 86vh; width: auto; max-width: 100%; } }
 
 /* ---------- fleet intro ---------- */
 .intro { min-height: 64vh; display: grid; place-items: center; padding: 14vh 6vw; text-align: center; background: var(--night); }
