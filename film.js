@@ -1,6 +1,9 @@
 // NOCTURNE films: pinned canvases scrubbed by scroll, one rAF loop for both, a 4K still crossfading in at every hold.
 // Film A (hero): hold 1, clip 1, hold 2, clip 2, hold 3, clip 3, hold 4.  Film B: hold 1, clip 4, hold 2, then the ink dissolve and the typed line.
 // Each clip's last frames were morphed onto the next still (tools/frames.py), so the still lands on an identical frame.
+// Every hold then crossfades into a living loop (<video>, film/loop: a AI video loop for the hero, the arriving clip's last 1.75 s
+// ping-ponged for the others, tools/loops.py), so the scene never freezes; the still stays as poster and fallback.
+// The playhead glides toward the scroll target with time-based easing, so a wheel notch never shows a jump.
 (function () {
   const F = window.FILM, I = window.I18N, html = document.documentElement, N = F.frames;
   const portrait = matchMedia("(max-aspect-ratio: 1/1)");
@@ -55,7 +58,17 @@
     const root = document.getElementById(o.root), stage = root.querySelector(".stage"), cv = root.querySelector("canvas");
     const ctx = cv.getContext("2d", { alpha: false });
     const stills = [...root.querySelectorAll(".still")], H = stills.length, C = o.clips.length;
-    const me = { root, stage, cv, ctx, stills, H, C, clips: o.clips, extraVh: o.extraVh || 0, tick: o.tick, cur: { hold: 1, clip: 0, p: 0 }, sy: -1, shown: 0, lastKey: "", running: false, dpr: 1, top0: 0, total: 1, filmPx: 1, holdPx: 1, clipPx: 1, extraPx: 0, stillsSet: false };
+    // living loops, one per hold, laid over the stills (cover, centred: the same framing as the frames and the stills)
+    const lives = stills.map((p, i) => {
+      const v = document.createElement("video");
+      v.className = "live"; v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = "none";
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
+      v.dataset.name = o.loops[i];
+      v.addEventListener("timeupdate", () => { if (v.currentTime > 0 && me.shown === i + 1 && !v.paused) v.classList.add("on"); });
+      stills[stills.length - 1].after(v);
+      return v;
+    });
+    const me = { root, lives, stage, cv, ctx, stills, H, C, clips: o.clips, extraVh: o.extraVh || 0, tick: o.tick, cur: { hold: 1, clip: 0, p: 0 }, sy: -1, shown: 0, lastKey: "", running: false, dpr: 1, top0: 0, total: 1, filmPx: 1, holdPx: 1, clipPx: 1, extraPx: 0, stillsSet: false };
     me.layout = () => {
       me.top0 = root.getBoundingClientRect().top + scrollY;
       me.total = Math.max(1, root.offsetHeight - vh);
@@ -108,15 +121,25 @@
         else { im.sizes = "max(100vw, 177.78vh)"; im.srcset = `img/${n}-1920.webp 1920w, img/${n}-3840.webp 3840w`; im.src = `img/${n}-1920.webp`; }
       });
     };
+    me.loopSrc = (v) => `film/loop/${v.dataset.name}-${kind}.mp4`;
+    me.warmLoop = (i) => { const v = lives[i]; if (v && !v.src.endsWith(me.loopSrc(v))) { v.src = me.loopSrc(v); v.preload = "auto"; } };
     me.setHold = (k) => {
       if (k === me.shown) return;
       me.shown = k;
       stills.forEach((p, i) => p.classList.toggle("on", i + 1 === k));
+      lives.forEach((v, i) => {
+        if (i + 1 === k && html.dataset.motion !== "off") {
+          me.warmLoop(i);
+          if (v.paused) { try { v.currentTime = 0; } catch (e) {} const pr = v.play(); if (pr) pr.catch(() => {}); }
+        } else { v.classList.remove("on"); if (!v.paused) v.pause(); }
+      });
+      if (k) me.warmLoop(k); // the next hold's loop loads while this one plays
     };
-    me.frame = () => {
-      const target = scrollY - me.top0;
+    me.stopLoops = () => lives.forEach((v) => { v.classList.remove("on"); v.pause(); });
+    me.frame = (now) => {
+      const target = scrollY - me.top0, dt = Math.min(64, now - (me.t || now)); me.t = now;
       if (me.sy < 0) me.sy = target;
-      me.sy += (target - me.sy) * 0.22;
+      me.sy += (target - me.sy) * (1 - Math.exp(-dt / 110)); // time-based glide, the same on 60 and 120 Hz screens
       if (Math.abs(target - me.sy) < 0.5) me.sy = target;
       const cur = (me.cur = me.locate(me.sy));
       let ci, f;
@@ -127,7 +150,7 @@
       const e = me.extraPx ? clamp((me.sy - me.filmPx) / me.extraPx) : 0;
       me.tick && me.tick(cur, clamp(me.sy / me.filmPx), e, me);
     };
-    new IntersectionObserver((es) => es.forEach((x) => { me.running = x.isIntersecting && html.dataset.motion !== "off"; if (me.running) { me.sy = -1; loop(); } }), { rootMargin: "200px 0px" }).observe(root);
+    new IntersectionObserver((es) => es.forEach((x) => { me.running = x.isIntersecting && html.dataset.motion !== "off"; if (me.running) { me.sy = -1; me.shown = -1; loop(); } else me.stopLoops(); }), { rootMargin: "200px 0px" }).observe(root);
     return me;
   }
 
@@ -216,7 +239,8 @@
     const step = () => {
       const live = html.dataset.motion === "off" ? [] : films.filter((f) => f.running);
       if (!live.length) { looping = false; return; }
-      live.forEach((f) => f.frame());
+      const now = performance.now();
+      live.forEach((f) => f.frame(now));
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -280,9 +304,11 @@
   function init() {
     if (html.dataset.motion === "off" || started) return;
     started = true;
-    films.push(Film({ root: "drive", clips: [1, 2, 3], tick: tickA }));
-    films.push(Film({ root: "showroom", clips: [4], extraVh: EXTRA / 100, tick: tickB }));
-    films.forEach((f) => { f.size(); f.shown = 0; f.setHold(1); });
+    films.push(Film({ root: "drive", clips: [1, 2, 3], loops: ["a1", "a2", "a3", "a4"], tick: tickA }));
+    films.push(Film({ root: "showroom", clips: [4], loops: ["b1", "b2"], extraVh: EXTRA / 100, tick: tickB }));
+    films.forEach((f) => { f.size(); f.shown = 0; });
+    films[0].setHold(1); // the hero is already moving the moment the page opens
+    films[1].shown = 0; films[1].stills.forEach((p, i) => p.classList.toggle("on", i === 0));
     tickA({ hold: 1, clip: 0, p: 0 }, 0);
     // frames start after window.load, so the poster (LCP) and the page come first
     const go = () => { films.forEach((f) => f.setStills()); phase1(); }; // every hold's still is ready before any frame
@@ -297,7 +323,7 @@
       if (!started) return;
       vw = innerWidth; vh = innerHeight;
       const k = portrait.matches ? "m" : "d";
-      if (k !== kind) { kind = k; bmps.forEach((b) => b !== "pending" && b.forEach((x) => x.close())); bmps.clear(); films.forEach((f) => f.stillsSet && f.setStills()); p2kind = ""; phase1(); }
+      if (k !== kind) { kind = k; films.forEach((f) => { f.lives.forEach((v) => { if (v.src) { v.src = f.loopSrc(v); } }); f.shown = -1; }); bmps.forEach((b) => b !== "pending" && b.forEach((x) => x.close())); bmps.clear(); films.forEach((f) => f.stillsSet && f.setStills()); p2kind = ""; phase1(); }
       films.forEach((f) => f.size()); fitHero(); loop();
     }, 120);
   });
@@ -309,7 +335,7 @@
     A.layout();
     scrollTo({ top: A.top0 + A.holdStart(+b.dataset.k) + A.holdPx / 2, behavior: "smooth" });
   });
-  document.addEventListener("motionchange", () => { if (html.dataset.motion !== "off") { init(); films.forEach((f) => f.size()); dispatchEvent(new Event("scroll")); loop(); } });
+  document.addEventListener("motionchange", () => { if (html.dataset.motion === "off") films.forEach((f) => f.stopLoops()); if (html.dataset.motion !== "off") { init(); films.forEach((f) => f.size()); dispatchEvent(new Event("scroll")); loop(); } });
   window.NOCT_FILMS = films;
   init();
 })();

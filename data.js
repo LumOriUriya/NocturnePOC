@@ -30,4 +30,4 @@ window.POINTS = [
 // Films: 121 frames per clip (24 fps). film/d = 1920x1080, film/m = 608x1080 native 9:16 crop.
 // A: holds v1..v4 joined by clips 1..3. B: holds v5, v6 joined by clip 4.
 // Each clip's last frames are morphed onto the next still, so a hold's 4K still matches the frame under it.
-window.FILM = { frames: 121, hold: 0.4 };
+window.FILM = { frames: 121, hold: 0.25 }; // short holds: they play living loops, and most of the scroll is moving footage
