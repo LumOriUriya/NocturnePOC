@@ -121,7 +121,7 @@
         else { im.sizes = "max(100vw, 177.78vh)"; im.srcset = `img/${n}-1920.webp 1920w, img/${n}-3840.webp 3840w`; im.src = `img/${n}-1920.webp`; }
       });
     };
-    me.loopSrc = (v) => `film/loop/${v.dataset.name}-${kind}.mp4?v=2`; // ?v: the loop files were replaced (2026-12-20 AI video pass)
+    me.loopSrc = (v) => `film/loop/${v.dataset.name}-${kind}.mp4?v=3`; // ?v: the loop files were replaced (2026-12-20 AI video pass; v3 = start-image retakes)
     me.warmLoop = (i) => { const v = lives[i]; if (v && !v.src.endsWith(me.loopSrc(v))) { v.src = me.loopSrc(v); v.preload = "auto"; } };
     me.setHold = (k) => {
       if (k === me.shown) return;
