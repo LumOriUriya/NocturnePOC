@@ -82,17 +82,12 @@ html[lang="ar"] .h2 { font-weight: 700; line-height: 1.15; }
 
 /* ---------- films ---------- */
 .film { position: relative; }
-.film-a { height: 640vh; }
-.film-b { height: 400vh; }
-@media (max-aspect-ratio: 1/1) { .film-a { height: 560vh; } }
-.stage { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--night); }
+/* each chapter is one screen with a plain looping video; nothing follows the scroll */
+.stage { position: relative; height: 100vh; height: 100svh; min-height: 480px; overflow: hidden; background: var(--night); }
 .vis { position: absolute; inset: 0; }
-.frames { position: absolute; inset: 0; width: 100%; height: 100%; }
-.still { position: absolute; inset: 0; opacity: 0; transition: opacity .2s ease-out; }
-.still.on { opacity: 1; }
-.still img { width: 100%; height: 100%; object-fit: cover; }
-.live { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease-in-out; pointer-events: none; }
-.live.on { opacity: 1; }
+.vid, .still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.still { position: absolute; inset: 0; }
+.dots-rail { position: sticky; top: 0; height: 0; z-index: 3; }
 .sky-grad { position: absolute; inset: 0 0 auto; height: 62%; background: linear-gradient(rgba(7,8,11,.55), rgba(7,8,11,.25) 55%, rgba(7,8,11,0)); transition: opacity .3s; pointer-events: none; }
 .side-grad { position: absolute; inset: 0; background: radial-gradient(ellipse 72% 62% at 0% 100%, rgba(7,8,11,.82), rgba(7,8,11,.5) 45%, rgba(7,8,11,0) 75%); opacity: 0; transition: opacity .3s; pointer-events: none; }
 [dir="rtl"] .side-grad { background: radial-gradient(ellipse 72% 62% at 100% 100%, rgba(7,8,11,.82), rgba(7,8,11,.5) 45%, rgba(7,8,11,0) 75%); }
@@ -121,7 +116,7 @@ html[lang="ar"] .hd { font-weight: 700; line-height: 1.2; }
 .w { color: var(--white); } .g { color: var(--grey); }
 .counter { position: absolute; inset-inline-start: 6vw; bottom: 28px; font: 600 13px/1 var(--ui); font-variant-numeric: tabular-nums; color: var(--white); letter-spacing: .08em; display: flex; align-items: center; gap: 12px; }
 .counter::before { content: ""; width: 28px; height: 1px; background: var(--grey); }
-.dots { position: absolute; inset-inline-end: clamp(10px, 2.4vw, 36px); top: 50%; transform: translateY(-50%); z-index: 3; }
+.dots { position: absolute; inset-inline-end: clamp(10px, 2.4vw, 36px); top: 50vh; top: 50svh; transform: translateY(-50%); z-index: 3; }
 .dots ol { display: flex; flex-direction: column; gap: 6px; }
 .dots button { width: 32px; height: 32px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; padding: 0; }
 .dots button::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: rgba(245,246,248,.5); transition: background-color .2s, transform .2s var(--ease); }
@@ -138,6 +133,7 @@ html[lang="ar"] .hd { font-weight: 700; line-height: 1.2; }
 .b1 { position: absolute; inset-inline: 6vw; top: 34%; text-align: center; font-size: clamp(34px, 5.2vw, 96px); opacity: 0; transform: translateY(8px); transition: opacity .3s var(--ease), transform .3s var(--ease); }
 html[lang="ru"] .b1 { font-size: clamp(28px, 4.2vw, 76px); }
 .b1.on { opacity: 1; transform: none; }
+@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
 .ink { --p: 0; position: absolute; inset: 0; pointer-events: none; visibility: hidden; background: linear-gradient(110deg, var(--night) calc(var(--p) * 160% - 60%), rgba(7,8,11,.85) calc(var(--p) * 160% - 35%), rgba(7,8,11,0) calc(var(--p) * 160%)); }
 [dir="rtl"] .ink { background: linear-gradient(-110deg, var(--night) calc(var(--p) * 160% - 60%), rgba(7,8,11,.85) calc(var(--p) * 160% - 35%), rgba(7,8,11,0) calc(var(--p) * 160%)); }
 .ink.on { visibility: visible; }
@@ -154,7 +150,7 @@ html[lang="ru"] .type { font-size: clamp(26px, 3.8vw, 66px); }
 .seq { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .seq figure { display: none; }
 html[data-motion="off"] .film { height: auto; }
-html[data-motion="off"] .stage { display: none; }
+html[data-motion="off"] .stage, html[data-motion="off"] .dots-rail { display: none; }
 html[data-motion="off"] .seq { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; padding-top: var(--hdr); }
 html[data-motion="off"] .seq figure { display: block; }
 html[data-motion="off"] .seq img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin-inline: auto; }
