@@ -1,4 +1,4 @@
-// NOCTURNE films: every chapter is one screen with a plain looping video (film/loop AI video loops of each hold).
+// NOCTURNE films: every chapter is one screen with a plain looping video (film/loop looping video of each hold).
 // Film A: four chapters (hero type, three headlines, the 480 -> 000 counter, chapter dots). Film B: the showroom line, the hood,
 // then the last frame swept into black by a feathered light and the typed line, played by time when it arrives, not by scroll.
 // Nothing follows the scroll. The hero autoplays; the others load one screen ahead and play only while on screen.
